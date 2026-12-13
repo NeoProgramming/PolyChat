@@ -53,6 +53,7 @@ void HttpChatClient::onReadyRead() {
 void HttpChatClient::processSseBuffer() {
     // SSE-события разделены \n\n
     int idx;
+	bool done = false;
     while ((idx = m_sseBuffer.indexOf("\n\n")) >= 0) {
         QByteArray event = m_sseBuffer.left(idx);
         m_sseBuffer.remove(0, idx + 2);
@@ -61,7 +62,10 @@ void HttpChatClient::processSseBuffer() {
             if (line.endsWith('\r')) line.chop(1);
             if (!line.startsWith("data: ")) continue;
             QByteArray data = line.mid(6);
-            if (data == "[DONE]") return;
+            if (data == "[DONE]") { 
+				done = true; 
+				break; 
+			}
 
             QJsonParseError err{};
             QJsonDocument doc = QJsonDocument::fromJson(data, &err);
@@ -75,6 +79,12 @@ void HttpChatClient::processSseBuffer() {
             }
             const QJsonArray choices = obj.value("choices").toArray();
             if (choices.isEmpty()) continue;
+
+			const QJsonObject choice = choices.at(0).toObject();
+			const QString finishReason = choice.value("finish_reason").toString();
+			if (!finishReason.isEmpty())
+				qDebug() << "[http] finish_reason =" << finishReason;
+
             const QJsonObject delta = choices.at(0).toObject()
                                         .value("delta").toObject();
             const QString content = delta.value("content").toString();
@@ -83,17 +93,28 @@ void HttpChatClient::processSseBuffer() {
                 emit chunkReceived(content);
             }
         }
+		if (done) 
+			return;
     }
 }
 
-void HttpChatClient::onFinished() {
+void HttpChatClient::onFinished() 
+{
     if (!m_reply) return;
     const auto err = m_reply->error();
     const QByteArray rest = m_reply->readAll();
-    if (!rest.isEmpty()) {
-        m_sseBuffer.append(rest);
-        processSseBuffer();
-    }
+	if (!rest.isEmpty())
+		m_sseBuffer.append(rest);
+
+	// Сначала обрабатываем всё, что накопилось
+	processSseBuffer();
+
+	// Затем — хвост без завершающего "\n\n"
+	if (!m_sseBuffer.trimmed().isEmpty()) {
+		m_sseBuffer.append("\n\n");   // принудительно закрыть событие
+		processSseBuffer();
+	}
+
     if (err == QNetworkReply::NoError) {
         emit finished(m_fullText);
     } else if (err != QNetworkReply::OperationCanceledError) {

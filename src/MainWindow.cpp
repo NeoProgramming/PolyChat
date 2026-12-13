@@ -346,7 +346,7 @@ void MainWindow::onSendClicked() {
 			setStreaming(false);
 			return;
 		}
-		m_http->sendChat(messages, /*maxTokens=*/1024, /*temperature=*/0.7);
+		m_http->sendChat(messages, /*maxTokens=*/4096, /*temperature=*/0.7);
 	}
 	else {
 		// Local engine mode: still single-turn (tokenizer is a stub).
