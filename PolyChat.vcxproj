@@ -89,6 +89,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\httpchatclient.cpp" />
+    <ClCompile Include="src\statuspoller.cpp" />
     <ClCompile Include="src\tokenizer.cpp" />
     <QtRcc Include="src/PolyChat.qrc" />
     <QtMoc Include="src\MainWindow.h" />
@@ -101,6 +102,7 @@
   </ItemGroup>
   <ItemGroup>
     <QtMoc Include="src\httpchatclient.h" />
+    <QtMoc Include="src\statuspoller.h" />
     <ClInclude Include="src\tokenizer.h" />
   </ItemGroup>
   <ItemGroup>

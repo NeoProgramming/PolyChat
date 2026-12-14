@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 #include "engineprocess.h"
 #include "httpchatclient.h"
+#include "statuspoller.h"
 
 #include <QAction>
 #include <QApplication>
@@ -24,6 +25,8 @@
 #include <QVBoxLayout>
 #include <QWidget>
 #include <QDebug>
+#include <QStatusBar>
+#include <QLabel>
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 	setWindowTitle("PolyChat");
@@ -109,6 +112,14 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 	connect(m_http, &HttpChatClient::errorOccurred, this, &MainWindow::onHttpError);
 
 	connect(m_sendBtn, &QPushButton::clicked, this, &MainWindow::onSendClicked);
+
+	// Строка состояния
+	m_statusLabel = new QLabel(this);
+	statusBar()->addPermanentWidget(m_statusLabel);
+
+	m_poller = new StatusPoller(this);
+	connect(m_poller, &StatusPoller::statsUpdated, m_statusLabel, &QLabel::setText);
+	m_poller->start(QUrl("http://127.0.0.1:8080/metrics"), 1000);
 
 	m_tokenizer.load(MODEL_PATH);
 	appendToHistory("Ready. HTTP mode: " + QString(HTTP_URL) + "\n\n");

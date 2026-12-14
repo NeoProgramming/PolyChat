@@ -9,6 +9,8 @@ class QPushButton;
 class QAction;
 class EngineProcess;
 class HttpChatClient;
+class StatusPoller;
+class QLabel;
 
 class MainWindow : public QMainWindow {
 	Q_OBJECT
@@ -76,6 +78,8 @@ private:
 	EngineProcess  *m_engine = nullptr;
 	HttpChatClient *m_http = nullptr;
 	Tokenizer       m_tokenizer;
+	StatusPoller *m_poller = nullptr;
+	QLabel *m_statusLabel = nullptr;
 
 	bool m_streaming = false;
 	QFont m_font;
