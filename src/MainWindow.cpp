@@ -380,7 +380,7 @@ void MainWindow::onLaunchBatch() {
 	}
 
 	const QString workDir = QFileInfo(bat).absolutePath();
-	const QString conemu = QString::fromUtf8(CONEMU_EXE);
+	const QString conemu;// = QString::fromUtf8(CONEMU_EXE);
 
 	bool started = false;
 	if (QFileInfo::exists(conemu)) {
@@ -392,7 +392,7 @@ void MainWindow::onLaunchBatch() {
 	if (!started) {
 		started = QProcess::startDetached(
 			"cmd.exe",
-			{ "/c", "start", "\"PolyStrata\"", "cmd.exe", "/k",
+			{ "/c", "start", "", "cmd.exe", "/k",
 			 QDir::toNativeSeparators(bat) },
 			workDir);
 	}
